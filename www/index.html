@@ -1070,7 +1070,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Ringing Alert Banner */
+    /* Ringing Alert Banner & Prominent Screen Pop-up Modal */
     .ring-banner {
       display: none;
       background: #DC2626;
@@ -1084,6 +1084,116 @@
       font-weight: 700;
     }
     .ring-banner.show { display: flex; }
+
+    .alert-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .alert-popup-backdrop.open { display: flex; }
+
+    .alert-popup-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border: 2px solid #F59E0B;
+      text-align: center;
+      animation: popScale 0.22s ease-out;
+    }
+    .alert-popup-card.due-now { border-color: #DC2626; }
+
+    @keyframes popScale {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .alert-popup-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      background: #FEF3C7;
+      color: #D97706;
+      animation: ringShake 0.7s infinite;
+    }
+    .alert-popup-card.due-now .alert-popup-icon {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+
+    @keyframes ringShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-12deg); }
+      75% { transform: rotate(12deg); }
+    }
+
+    .alert-popup-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+      margin-bottom: 8px;
+    }
+    .alert-popup-card.due-now .alert-popup-badge {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .alert-popup-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .alert-popup-info {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: left;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .alert-popup-btns {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    .perm-warn-box {
+      display: none;
+      background: var(--dst-bg);
+      color: var(--dst-text);
+      border: 1px solid var(--dst-text);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .perm-warn-box.show { display: block; }
   </style>
 </head>
 <body>
@@ -1207,10 +1317,24 @@
             <label id="alarmTimeLabel">Ngày &amp; Giờ tại nước đó</label>
             <input type="datetime-local" id="alarmLocalInput" />
           </div>
+          <div class="field">
+            <label id="alarmRemindLabel">Nhắc nhở trước giờ hẹn</label>
+            <select id="alarmRemindSelect">
+              <option value="15" selected>🔔 Nhắc trước 15 phút + Đúng giờ (Khuyên dùng)</option>
+              <option value="5">🔔 Nhắc trước 5 phút + Đúng giờ</option>
+              <option value="30">🔔 Nhắc trước 30 phút + Đúng giờ</option>
+              <option value="60">🔔 Nhắc trước 1 tiếng + Đúng giờ</option>
+              <option value="0">⏰ Chỉ báo đúng giờ hẹn</option>
+            </select>
+          </div>
+          <div class="perm-warn-box" id="notifPermBox">
+            <div id="notifPermText">⚠️ Hãy bật quyền <strong>Thông báo</strong> để điện thoại tự bật thông báo nhắc trước 15 phút ngay cả khi tắt màn hình.</div>
+            <button class="icon-btn" id="grantNotifBtn" style="margin-top:8px; background:var(--primary); color:#fff; border:none;">Bật quyền thông báo ngay</button>
+          </div>
           <div class="preview-conv-box" id="alarmPreviewBox">
             Đang tính giờ quy đổi sang Việt Nam...
           </div>
-          <button class="primary-btn" id="saveAlarmBtn">＋ Lưu Lịch Hẹn &amp; Đếm Ngược</button>
+          <button class="primary-btn" id="saveAlarmBtn">＋ Lưu Lịch Hẹn &amp; Nhắc Trước 15 Phút</button>
         </section>
 
         <section>
@@ -1317,10 +1441,34 @@
         <label id="editAlarmTimeLabel">Ngày &amp; Giờ tại nước đó</label>
         <input type="datetime-local" id="editAlarmLocalInput" />
       </div>
+      <div class="field">
+        <label id="editAlarmRemindLabel">Nhắc nhở trước giờ hẹn</label>
+        <select id="editAlarmRemindSelect">
+          <option value="15">🔔 Nhắc trước 15 phút + Đúng giờ</option>
+          <option value="5">🔔 Nhắc trước 5 phút + Đúng giờ</option>
+          <option value="30">🔔 Nhắc trước 30 phút + Đúng giờ</option>
+          <option value="60">🔔 Nhắc trước 1 tiếng + Đúng giờ</option>
+          <option value="0">⏰ Chỉ báo đúng giờ hẹn</option>
+        </select>
+      </div>
       <div class="preview-conv-box" id="editAlarmPreviewBox"></div>
       <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
         <button class="icon-btn" id="cancelEditAlarmBtn" style="justify-content:center; height:42px; border-radius:12px;">Hủy</button>
         <button class="primary-btn" id="updateAlarmBtn">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI NHẮC HẸN BẬT LÊN MÀN HÌNH (NHẮC TRƯỚC 15 PHÚT & ĐÚNG GIỜ) -->
+  <div class="alert-popup-backdrop" id="alertPopupModal">
+    <div class="alert-popup-card" id="alertPopupCard">
+      <div class="alert-popup-icon" id="alertPopupIcon">🔔</div>
+      <div class="alert-popup-badge" id="alertPopupBadge">NHẮC TRƯỚC 15 PHÚT</div>
+      <div class="alert-popup-title" id="alertPopupTitle">Cuộc hẹn quốc tế</div>
+      <div class="alert-popup-info" id="alertPopupInfo"></div>
+      <div class="alert-popup-btns">
+        <button class="icon-btn" id="snoozePopupBtn" style="justify-content:center; height:44px; border-radius:12px;">💤 Nhắc lại 5p</button>
+        <button class="primary-btn" id="dismissPopupBtn" style="height:44px;">✓ Đã biết / Tắt</button>
       </div>
     </div>
   </div>
@@ -1687,7 +1835,22 @@
         alarmTitlePh: 'VD: Gọi gia đình bên Mỹ / Họp đối tác Tokyo...',
         alarmZoneLabel: 'Chọn quốc gia / múi giờ của cuộc hẹn',
         alarmTimeLabel: 'Ngày & Giờ tại nước đó',
-        saveAlarmBtn: '＋ Lưu Lịch Hẹn & Đếm Ngược',
+        alarmRemindLabel: 'Nhắc nhở trước giờ hẹn',
+        remindOpt15: '🔔 Nhắc trước 15 phút + Đúng giờ (Khuyên dùng)',
+        remindOpt5: '🔔 Nhắc trước 5 phút + Đúng giờ',
+        remindOpt30: '🔔 Nhắc trước 30 phút + Đúng giờ',
+        remindOpt60: '🔔 Nhắc trước 1 tiếng + Đúng giờ',
+        remindOpt0: '⏰ Chỉ báo đúng giờ hẹn',
+        remindBadgeEarly: (m) => `🔔 Nhắc trước ${m} phút`,
+        remindBadgeExact: '⏰ Báo đúng giờ',
+        notifPermWarn: '⚠️ Hãy bật quyền <strong>Thông báo</strong> để điện thoại tự bật khung nhắc trước 15 phút lên màn hình ngay cả khi khóa máy.',
+        grantNotifBtn: 'Bật quyền thông báo ngay',
+        popupBadgeEarly: (m) => `🔔 SẮP ĐẾN GIỜ (CÒN ${m} PHÚT)`,
+        popupBadgeDue: '⏰ ĐÃ ĐẾN GIỜ HẸN!',
+        snoozeBtn: '💤 Nhắc lại 5p',
+        dismissPopupBtn: '✓ Đã biết / Tắt',
+        toastSnoozed: '💤 Sẽ nhắc lại trên màn hình sau 5 phút!',
+        saveAlarmBtn: '＋ Lưu Lịch Hẹn & Nhắc Trước 15 Phút',
         alarmSavedHeading: 'Danh sách lịch hẹn đã lưu',
         countAlarms: (n) => `${n} lịch`,
         emptyAlarms: 'Chưa có lịch hẹn quốc tế nào.<br/>Tạo lịch phía trên để tự động quy đổi sang Giờ Việt Nam và đếm ngược.',
@@ -1806,7 +1969,22 @@
         alarmTitlePh: 'e.g., Call family in US / Tokyo client meeting...',
         alarmZoneLabel: 'Select Country / Timezone',
         alarmTimeLabel: 'Local Date & Time There',
-        saveAlarmBtn: '＋ Save Reminder & Countdown',
+        alarmRemindLabel: 'Early Reminder Alert',
+        remindOpt15: '🔔 15 mins before + At time (Recommended)',
+        remindOpt5: '🔔 5 mins before + At time',
+        remindOpt30: '🔔 30 mins before + At time',
+        remindOpt60: '🔔 1 hour before + At time',
+        remindOpt0: '⏰ At exact event time only',
+        remindBadgeEarly: (m) => `🔔 ${m}m early alert`,
+        remindBadgeExact: '⏰ Exact time only',
+        notifPermWarn: '⚠️ Enable <strong>Notifications</strong> so your phone pops up the 15-minute early alert on screen even when locked.',
+        grantNotifBtn: 'Enable Notifications Now',
+        popupBadgeEarly: (m) => `🔔 UPCOMING IN ${m} MINS`,
+        popupBadgeDue: '⏰ APPOINTMENT DUE NOW!',
+        snoozeBtn: '💤 Snooze 5m',
+        dismissPopupBtn: '✓ Got It / Dismiss',
+        toastSnoozed: '💤 Will remind again on screen in 5 minutes!',
+        saveAlarmBtn: '＋ Save Reminder (15m Early Alert)',
         alarmSavedHeading: 'Saved Reminders',
         countAlarms: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
         emptyAlarms: 'No international reminders yet.<br/>Create one above to auto-convert to Vietnam Time with a countdown.',
@@ -1935,6 +2113,21 @@
       $('alarmTitleInput').placeholder = t('alarmTitlePh');
       $('alarmZoneLabel').textContent = t('alarmZoneLabel');
       $('alarmTimeLabel').textContent = t('alarmTimeLabel');
+      $('alarmRemindLabel').textContent = t('alarmRemindLabel');
+      $('editAlarmRemindLabel').textContent = t('alarmRemindLabel');
+      ['alarmRemindSelect', 'editAlarmRemindSelect'].forEach((selId) => {
+        const s = $(selId);
+        if (!s) return;
+        s.options[0].textContent = t('remindOpt15');
+        s.options[1].textContent = t('remindOpt5');
+        s.options[2].textContent = t('remindOpt30');
+        s.options[3].textContent = t('remindOpt60');
+        s.options[4].textContent = t('remindOpt0');
+      });
+      $('notifPermText').innerHTML = t('notifPermWarn');
+      $('grantNotifBtn').textContent = t('grantNotifBtn');
+      $('snoozePopupBtn').textContent = t('snoozeBtn');
+      $('dismissPopupBtn').textContent = t('dismissPopupBtn');
       $('saveAlarmBtn').textContent = t('saveAlarmBtn');
       $('alarmSavedHeading').textContent = t('alarmSavedHeading');
       $('toggleBulkAlarmBtn').textContent = isAlarmBulkMode ? t('bulkDoneBtn') : t('bulkBtn');
@@ -2557,7 +2750,152 @@
     $('alarmZoneSelect').onchange = updateAlarmPreview;
     $('alarmLocalInput').oninput = updateAlarmPreview;
 
-    $('saveAlarmBtn').onclick = () => {
+    // ====== ANDROID NATIVE LOCAL NOTIFICATIONS (HEADS-UP SCREEN POPUP 15 MINS EARLY) ======
+    let activePopupAlarmId = null;
+
+    function getLocalNotifPlugin() {
+      return window.Capacitor?.Plugins?.LocalNotifications || null;
+    }
+
+    function numericNotifIds(alarmId) {
+      let hash = 0;
+      for (let i = 0; i < alarmId.length; i++) {
+        hash = ((hash << 5) - hash + alarmId.charCodeAt(i)) | 0;
+      }
+      const base = (Math.abs(hash) % 400000000) * 2 + 1000;
+      return { earlyId: base, dueId: base + 1 };
+    }
+
+    async function ensureNotificationPermission(requestIfNeeded = false) {
+      const ln = getLocalNotifPlugin();
+      if (ln) {
+        try {
+          let status = await ln.checkPermissions();
+          if (status.display !== 'granted' && requestIfNeeded) {
+            status = await ln.requestPermissions();
+          }
+          const granted = status.display === 'granted';
+          $('notifPermBox').classList.toggle('show', !granted);
+          if (granted && ln.createChannel) {
+            await ln.createChannel({
+              id: 'gio_vn_alerts',
+              name: 'Nhắc hẹn Giờ Quốc Tế',
+              description: 'Thông báo nổi nhắc trước 15 phút và đúng giờ hẹn',
+              importance: 5,
+              visibility: 1,
+              sound: 'default',
+              vibration: true
+            });
+          }
+          return granted;
+        } catch {
+          return false;
+        }
+      }
+      if ('Notification' in window) {
+        if (Notification.permission === 'default' && requestIfNeeded) {
+          await Notification.requestPermission();
+        }
+        const ok = Notification.permission === 'granted';
+        $('notifPermBox').classList.toggle('show', !ok);
+        return ok;
+      }
+      return false;
+    }
+
+    $('grantNotifBtn').onclick = () => ensureNotificationPermission(true);
+
+    async function cancelNativeAlarmNotifications(alarmId) {
+      const ln = getLocalNotifPlugin();
+      if (!ln) return;
+      try {
+        const { earlyId, dueId } = numericNotifIds(alarmId);
+        await ln.cancel({ notifications: [{ id: earlyId }, { id: dueId }] });
+      } catch {}
+    }
+
+    async function scheduleNativeAlarmNotifications(al) {
+      const ln = getLocalNotifPlugin();
+      if (!ln) return;
+      const granted = await ensureNotificationPermission(true);
+      if (!granted) return;
+
+      await cancelNativeAlarmNotifications(al.id);
+      const { earlyId, dueId } = numericNotifIds(al.id);
+      const z = WORLD_ZONES.find((item) => item.id === al.zoneId) || { flag: '🌍', vi: 'Quốc tế', en: 'International', tz: VN_TZ };
+      const targetDate = new Date(al.targetUtcMs);
+      const vnSnap = getZoneSnapshot(targetDate, VN_TZ);
+      const vnClk = formatClockParts(vnSnap.hour24, vnSnap.minute, 0);
+      const localSnap = getZoneSnapshot(targetDate, z.tz);
+      const localClk = formatClockParts(localSnap.hour24, localSnap.minute, 0);
+      const cName = getCountryName(z);
+
+      const leadMin = Number(al.remindBeforeMin ?? 15);
+      const nowMs = Date.now();
+      const toSchedule = [];
+
+      if (leadMin > 0) {
+        const earlyMs = al.targetUtcMs - leadMin * 60000;
+        if (earlyMs > nowMs + 2000) {
+          toSchedule.push({
+            id: earlyId,
+            title: lang === 'en'
+              ? `🔔 In ${leadMin} mins: ${al.title}`
+              : `🔔 Còn ${leadMin} phút nữa: ${al.title}`,
+            body: lang === 'en'
+              ? `VN: ${vnClk.fullHm} | ${cName}: ${localClk.fullHm} (${localSnap.shortDateStr})`
+              : `Giờ VN: ${vnClk.fullHm} | ${cName}: ${localClk.fullHm} (${localSnap.shortDateStr})`,
+            channelId: 'gio_vn_alerts',
+            schedule: { at: new Date(earlyMs), allowWhileIdle: true },
+            sound: 'default',
+            extra: { alarmId: al.id, stage: 'early' }
+          });
+        }
+      }
+
+      if (al.targetUtcMs > nowMs + 2000) {
+        toSchedule.push({
+          id: dueId,
+          title: lang === 'en'
+            ? `⏰ Appointment Due: ${al.title}`
+            : `⏰ Đã đến giờ hẹn: ${al.title}`,
+          body: lang === 'en'
+            ? `VN: ${vnClk.fullHm} | ${cName}: ${localClk.fullHm}`
+            : `Giờ VN: ${vnClk.fullHm} | ${cName}: ${localClk.fullHm}`,
+          channelId: 'gio_vn_alerts',
+          schedule: { at: new Date(al.targetUtcMs), allowWhileIdle: true },
+          sound: 'default',
+          extra: { alarmId: al.id, stage: 'due' }
+        });
+      }
+
+      if (toSchedule.length) {
+        try {
+          await ln.schedule({ notifications: toSchedule });
+        } catch {}
+      }
+    }
+
+    (function bindNativeNotifListeners() {
+      const ln = getLocalNotifPlugin();
+      if (!ln || !ln.addListener) return;
+      try {
+        ln.addListener('localNotificationReceived', (notif) => {
+          const alarmId = notif?.extra?.alarmId;
+          const stage = notif?.extra?.stage || 'early';
+          const al = alarms.find((a) => a.id === alarmId);
+          if (al) showAlarmScreenPopup(al, stage);
+        });
+        ln.addListener('localNotificationActionPerformed', (action) => {
+          const alarmId = action?.notification?.extra?.alarmId;
+          const stage = action?.notification?.extra?.stage || 'early';
+          const al = alarms.find((a) => a.id === alarmId);
+          if (al) showAlarmScreenPopup(al, stage);
+        });
+      } catch {}
+    })();
+
+    $('saveAlarmBtn').onclick = async () => {
       const zId = $('alarmZoneSelect').value;
       const val = $('alarmLocalInput').value;
       const z = WORLD_ZONES.find((item) => item.id === zId);
@@ -2566,20 +2904,26 @@
       if (!targetDate) return;
       const fallbackTitle = lang === 'en' ? `Meeting (${z.en})` : `Lịch hẹn ${z.vi}`;
       const title = $('alarmTitleInput').value.trim() || fallbackTitle;
+      const remindBeforeMin = parseInt($('alarmRemindSelect').value, 10);
 
-      alarms.push({
+      const newAl = {
         id: 'al_' + Date.now(),
         title,
         zoneId: z.id,
         wallStr: val,
         targetUtcMs: targetDate.getTime(),
+        remindBeforeMin: isNaN(remindBeforeMin) ? 15 : remindBeforeMin,
+        earlyNotified: false,
         notified: false
-      });
+      };
+
+      alarms.push(newAl);
       alarms.sort((a, b) => a.targetUtcMs - b.targetUtcMs);
       localStorage.setItem('vn_tz_alarms', JSON.stringify(alarms));
       $('alarmTitleInput').value = '';
       renderAlarms();
       showToast(t('toastAlarmSaved'));
+      await scheduleNativeAlarmNotifications(newAl);
     };
 
     // EDIT EXISTING ALARM MODAL
@@ -2592,7 +2936,9 @@
       sel.innerHTML = buildZoneSelectOptionsHtml();
       sel.value = al.zoneId;
 
-      // Ensure wallStr matches targetUtcMs in al.zoneId
+      const remindVal = String(al.remindBeforeMin ?? 15);
+      $('editAlarmRemindSelect').value = ['15','5','30','60','0'].includes(remindVal) ? remindVal : '15';
+
       const z = WORLD_ZONES.find((item) => item.id === al.zoneId) || WORLD_ZONES[0];
       if (al.wallStr) {
         $('editAlarmLocalInput').value = al.wallStr;
@@ -2622,7 +2968,7 @@
     $('cancelEditAlarmBtn').onclick = closeEditAlarmModal;
     $('editAlarmModal').onclick = (e) => { if (e.target === $('editAlarmModal')) closeEditAlarmModal(); };
 
-    $('updateAlarmBtn').onclick = () => {
+    $('updateAlarmBtn').onclick = async () => {
       if (!editingAlarmId) return;
       const al = alarms.find((a) => a.id === editingAlarmId);
       if (!al) return;
@@ -2634,10 +2980,13 @@
       if (!targetDate) return;
 
       const fallbackTitle = lang === 'en' ? `Meeting (${z.en})` : `Lịch hẹn ${z.vi}`;
+      const remindBeforeMin = parseInt($('editAlarmRemindSelect').value, 10);
       al.title = $('editAlarmTitleInput').value.trim() || fallbackTitle;
       al.zoneId = z.id;
       al.wallStr = val;
       al.targetUtcMs = targetDate.getTime();
+      al.remindBeforeMin = isNaN(remindBeforeMin) ? 15 : remindBeforeMin;
+      al.earlyNotified = false;
       al.notified = targetDate.getTime() <= Date.now();
 
       alarms.sort((a, b) => a.targetUtcMs - b.targetUtcMs);
@@ -2645,6 +2994,7 @@
       closeEditAlarmModal();
       renderAlarms();
       showToast(t('toastAlarmUpdated'));
+      await scheduleNativeAlarmNotifications(al);
     };
 
     // BULK DELETE FOR ALARMS
@@ -2694,9 +3044,12 @@
       renderAlarms();
     };
 
-    $('alarmDeleteBulkBtn').onclick = () => {
+    $('alarmDeleteBulkBtn').onclick = async () => {
       const count = bulkAlarmSet.size;
       if (!count) return;
+      for (const id of bulkAlarmSet) {
+        await cancelNativeAlarmNotifications(id);
+      }
       alarms = alarms.filter((a) => !bulkAlarmSet.has(a.id));
       localStorage.setItem('vn_tz_alarms', JSON.stringify(alarms));
       bulkAlarmSet.clear();
@@ -2725,7 +3078,8 @@
       return d > 0 ? t('remainDays', d, hms) : t('remainHms', hms);
     }
 
-    window.deleteAlarm = (id) => {
+    window.deleteAlarm = async (id) => {
+      await cancelNativeAlarmNotifications(id);
       alarms = alarms.filter((a) => a.id !== id);
       bulkAlarmSet.delete(id);
       localStorage.setItem('vn_tz_alarms', JSON.stringify(alarms));
@@ -2737,6 +3091,7 @@
       const al = alarms.find((a) => a.id === id);
       if (!al) return;
       const z = WORLD_ZONES.find((item) => item.id === al.zoneId);
+      const leadMin = Number(al.remindBeforeMin ?? 15) || 15;
       const dtStart = new Date(al.targetUtcMs).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       const dtEnd = new Date(al.targetUtcMs + 3600000).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       const ics = [
@@ -2751,7 +3106,7 @@
         `SUMMARY:${al.title} (${z ? getCountryName(z) : ''})`,
         `DESCRIPTION:International reminder from Vietnam & World Time`,
         'BEGIN:VALARM',
-        'TRIGGER:-PT10M',
+        `TRIGGER:-PT${leadMin}M`,
         'ACTION:DISPLAY',
         'DESCRIPTION:Reminder',
         'END:VALARM',
@@ -2788,9 +3143,11 @@
         const isPassed = remain <= 0;
         const cName = getCountryName(z);
         const isChecked = bulkAlarmSet.has(al.id);
+        const leadMin = Number(al.remindBeforeMin ?? 15);
+        const remindTag = leadMin > 0 ? t('remindBadgeEarly', leadMin) : t('remindBadgeExact');
 
         return `
-          <div class="alarm-item ${!isPassed && remain < 5000 ? 'ringing' : ''} ${isAlarmBulkMode && isChecked ? 'bulk-checked' : ''}" ${isAlarmBulkMode ? `onclick="toggleBulkAlarmItem('${al.id}')"` : ''}>
+          <div class="alarm-item ${!isPassed && remain <= leadMin * 60000 ? 'ringing' : ''} ${isAlarmBulkMode && isChecked ? 'bulk-checked' : ''}" ${isAlarmBulkMode ? `onclick="toggleBulkAlarmItem('${al.id}')"` : ''}>
             ${isAlarmBulkMode ? `
               <label class="bulk-check-pill" onclick="event.stopPropagation()">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBulkAlarmItem('${al.id}')" />
@@ -2800,6 +3157,9 @@
             <div class="alarm-top">
               <div class="alarm-title">${z.flag} ${al.title}</div>
               <span class="alarm-countdown ${isPassed ? 'passed' : ''}">${formatCountdown(remain)}</span>
+            </div>
+            <div style="margin-top:6px;">
+              <span class="pill ${leadMin > 0 ? 'pill-dst' : 'pill-std'}">${remindTag}</span>
             </div>
             <div class="alarm-detail">
               <div><strong>${t('vnTimePrefix')}</strong> ${vnClk.fullHm} (${vnSnap.dateStr})</div>
@@ -2817,46 +3177,130 @@
       }).join('');
     }
 
-    // Sound Alert
+    // Sound Alert + Screen Pop-up Modal (15 mins early & at exact due time)
     function playBeepTone() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.28, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.35);
+        });
       } catch {}
     }
 
-    function triggerAlarmRing(title) {
-      $('ringBannerText').textContent = t('ringAlert', title);
+    function showAlarmScreenPopup(al, stage) {
+      activePopupAlarmId = al.id;
+      const z = WORLD_ZONES.find((item) => item.id === al.zoneId) || { flag: '🌍', vi: 'Quốc tế', en: 'International', tz: VN_TZ };
+      const targetDate = new Date(al.targetUtcMs);
+      const vnSnap = getZoneSnapshot(targetDate, VN_TZ);
+      const vnClk = formatClockParts(vnSnap.hour24, vnSnap.minute, 0);
+      const localSnap = getZoneSnapshot(targetDate, z.tz);
+      const localClk = formatClockParts(localSnap.hour24, localSnap.minute, 0);
+      const cName = getCountryName(z);
+
+      const card = $('alertPopupCard');
+      const isDue = stage === 'due';
+      card.classList.toggle('due-now', isDue);
+      $('alertPopupIcon').textContent = isDue ? '⏰' : '🔔';
+
+      const remainMin = Math.max(1, Math.round((al.targetUtcMs - Date.now()) / 60000));
+      $('alertPopupBadge').textContent = isDue
+        ? t('popupBadgeDue')
+        : t('popupBadgeEarly', remainMin);
+
+      $('alertPopupTitle').textContent = `${z.flag} ${al.title}`;
+      $('alertPopupInfo').innerHTML = `
+        <div><strong>${t('vnTimePrefix')}</strong> ${vnClk.fullHm} (${vnSnap.dateStr})</div>
+        <div style="margin-top:4px;"><strong>${z.flag} ${t('localTimePrefix', cName)}</strong> ${localClk.fullHm} (${localSnap.dateStr})</div>
+      `;
+
+      $('alertPopupModal').classList.add('open');
+      $('ringBannerText').textContent = isDue
+        ? t('ringAlert', al.title)
+        : `🔔 ${t('popupBadgeEarly', remainMin)}: ${al.title}`;
       $('ringBanner').classList.add('show');
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([400, 200, 400, 200, 600]); } catch {}
+      }
       playBeepTone();
       clearInterval(ringTimer);
-      ringTimer = setInterval(playBeepTone, 1400);
+      ringTimer = setInterval(playBeepTone, 1600);
     }
 
-    $('stopRingBtn').onclick = () => {
+    function stopAllRingAlerts() {
+      $('alertPopupModal').classList.remove('open');
       $('ringBanner').classList.remove('show');
       clearInterval(ringTimer);
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch {}
+      }
+    }
+
+    $('dismissPopupBtn').onclick = stopAllRingAlerts;
+    $('stopRingBtn').onclick = stopAllRingAlerts;
+
+    $('snoozePopupBtn').onclick = async () => {
+      const al = alarms.find((a) => a.id === activePopupAlarmId);
+      stopAllRingAlerts();
+      if (al) {
+        al.snoozeUntilMs = Date.now() + 5 * 60000;
+        al.snoozeTriggered = false;
+        localStorage.setItem('vn_tz_alarms', JSON.stringify(alarms));
+        const ln = getLocalNotifPlugin();
+        if (ln) {
+          try {
+            const { earlyId } = numericNotifIds(al.id);
+            await ln.schedule({
+              notifications: [{
+                id: earlyId + 500000,
+                title: `💤 ${al.title}`,
+                body: lang === 'en' ? '5-minute snooze reminder' : 'Nhắc lại sau 5 phút',
+                channelId: 'gio_vn_alerts',
+                schedule: { at: new Date(al.snoozeUntilMs), allowWhileIdle: true },
+                sound: 'default',
+                extra: { alarmId: al.id, stage: 'early' }
+              }]
+            });
+          } catch {}
+        }
+      }
+      showToast(t('toastSnoozed'));
     };
 
     function checkAlarmsDue() {
       const nowMs = Date.now();
       let changed = false;
       alarms.forEach((al) => {
-        if (!al.notified && nowMs >= al.targetUtcMs && nowMs - al.targetUtcMs < 60000) {
+        const leadMin = Number(al.remindBeforeMin ?? 15);
+        if (leadMin > 0 && !al.earlyNotified) {
+          const earlyTriggerMs = al.targetUtcMs - leadMin * 60000;
+          if (nowMs >= earlyTriggerMs && nowMs < al.targetUtcMs) {
+            al.earlyNotified = true;
+            changed = true;
+            showAlarmScreenPopup(al, 'early');
+          }
+        }
+        if (al.snoozeUntilMs && !al.snoozeTriggered && nowMs >= al.snoozeUntilMs && nowMs - al.snoozeUntilMs < 60000) {
+          al.snoozeTriggered = true;
+          changed = true;
+          showAlarmScreenPopup(al, nowMs >= al.targetUtcMs ? 'due' : 'early');
+        }
+        if (!al.notified && nowMs >= al.targetUtcMs && nowMs - al.targetUtcMs < 120000) {
           al.notified = true;
           changed = true;
-          triggerAlarmRing(al.title);
+          showAlarmScreenPopup(al, 'due');
         }
       });
       if (changed) localStorage.setItem('vn_tz_alarms', JSON.stringify(alarms));
@@ -2989,6 +3433,7 @@
 
     // Init & 24/24 Real-time Ticker
     applyLanguageUI();
+    ensureNotificationPermission(false);
 
     setInterval(() => {
       checkAlarmsDue();

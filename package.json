@@ -1,10 +1,11 @@
 {
   "name": "gio-viet-nam-the-gioi",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Ung dung theo doi mui gio Viet Nam so voi the gioi theo thoi gian thuc, tu dong cap nhat gio mua he (DST)",
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",

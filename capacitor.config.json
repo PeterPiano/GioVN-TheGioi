@@ -2,6 +2,12 @@
   "appId": "com.giovietnam.thegioi",
   "appName": "Giờ VN & Thế Giới",
   "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#1D4ED8",
+      "sound": "default"
+    }
+  },
   "android": {
     "allowMixedContent": true
   }
