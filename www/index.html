@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0F172A" />
+  <meta name="color-scheme" content="light dark" />
   <title>Giờ Việt Nam & Thế Giới</title>
   <style>
     :root {
+      color-scheme: light;
       --bg: #F1F5F9;
       --surface: #FFFFFF;
       --surface-2: #F8FAFC;
@@ -37,6 +39,7 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #090D16;
       --surface: #131B2E;
       --surface-2: #1A243B;
@@ -72,12 +75,24 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI', sans-serif;
     }
 
-    body {
-      background: var(--bg);
+    html, body {
+      background-color: var(--bg);
       color: var(--text);
+    }
+
+    body {
       min-height: 100vh;
       display: flex;
       justify-content: center;
+    }
+
+    h1, h2, h3, h4, p, span, div, label, strong {
+      color: inherit;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
     }
 
     .app {
@@ -162,7 +177,7 @@
     /* Official Vietnam Card */
     .vn-card {
       background: var(--vn-grad);
-      color: #FFFFFF;
+      color: #FFFFFF !important;
       border-radius: 22px;
       padding: 16px 18px;
       box-shadow: 0 10px 26px rgba(153, 27, 27, 0.28);
@@ -281,7 +296,7 @@
 
     .mode-tab.active {
       background: var(--primary);
-      color: #FFFFFF;
+      color: #FFFFFF !important;
     }
 
     .sim-box {
@@ -394,6 +409,7 @@
 
     .tz-card {
       background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px 15px;
@@ -442,6 +458,7 @@
       font-size: 15.5px;
       font-weight: 800;
       line-height: 1.25;
+      color: var(--text);
     }
 
     .tz-city {
@@ -461,6 +478,7 @@
       letter-spacing: -0.8px;
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
 
     .tz-sec {
@@ -562,6 +580,7 @@
     /* Alarm / Meeting Tab */
     .card-box {
       background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 15px;
@@ -623,7 +642,7 @@
       border: none;
       border-radius: 12px;
       background: var(--primary);
-      color: #FFFFFF;
+      color: #FFFFFF !important;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
@@ -769,6 +788,7 @@
       max-width: 520px;
       height: 85vh;
       background: var(--surface);
+      color: var(--text);
       border-radius: 24px 24px 0 0;
       display: flex;
       flex-direction: column;
@@ -845,7 +865,7 @@
 
     .reg-chip.active {
       background: var(--primary);
-      color: #FFFFFF;
+      color: #FFFFFF !important;
       border-color: var(--primary);
     }
 
@@ -865,6 +885,7 @@
       margin-bottom: 8px;
       cursor: pointer;
       background: var(--surface);
+      color: var(--text);
       gap: 8px;
     }
 
@@ -883,6 +904,7 @@
     .opt-name {
       font-size: 14px;
       font-weight: 700;
+      color: var(--text);
     }
 
     .opt-sub {
@@ -899,6 +921,7 @@
       font-size: 14.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
 
     .opt-diff {
@@ -1279,15 +1302,20 @@
       document.body.removeChild(ta);
     }
 
-    // Theme
+    // Theme (đồng bộ rõ ràng Light / Dark trên Android WebView)
+    function applyAppTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#090D16' : '#F1F5F9');
+      $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
     const savedTheme = localStorage.getItem('vn_tz_theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    $('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    applyAppTheme(savedTheme);
     $('themeBtn').onclick = () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('vn_tz_theme', next);
-      $('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+      applyAppTheme(next);
     };
 
     // 12H / 24H
