@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Giờ Việt Nam & Thế Giới</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-soft: #DBEAFE;
+      --vn-grad: linear-gradient(135deg, #B91C1C 0%, #991B1B 60%, #7F1D1D 100%);
+      --vn-gold: #FACC15;
+      --dst-bg: #FEF3C7;
+      --dst-text: #B45309;
+      --std-bg: #E2E8F0;
+      --std-text: #475569;
+      --ahead-bg: #DCFCE7;
+      --ahead-text: #15803D;
+      --behind-bg: #FEE2E2;
+      --behind-text: #B91C1C;
+      --same-bg: #DBEAFE;
+      --same-text: #1D4ED8;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090D16;
+      --surface: #131B2E;
+      --surface-2: #1A243B;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #24314D;
+      --primary: #60A5FA;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --dst-bg: rgba(245, 158, 11, 0.18);
+      --dst-text: #FBBF24;
+      --std-bg: #1E293B;
+      --std-text: #94A3B8;
+      --ahead-bg: rgba(34, 197, 94, 0.16);
+      --ahead-text: #4ADE80;
+      --behind-bg: rgba(239, 68, 68, 0.16);
+      --behind-text: #F87171;
+      --same-bg: rgba(96, 165, 250, 0.16);
+      --same-text: #60A5FA;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 28px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    .app-brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    .container {
+      padding: 4px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Official Vietnam Card */
+    .vn-card {
+      background: var(--vn-grad);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 26px rgba(153, 27, 27, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vn-card::after {
+      content: "★";
+      position: absolute;
+      right: -12px;
+      bottom: -26px;
+      font-size: 130px;
+      color: rgba(250, 204, 21, 0.11);
+      pointer-events: none;
+    }
+
+    .vn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .vn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .vn-utc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vn-gold);
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .vn-time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 4px 0 6px;
+    }
+
+    .vn-hm {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vn-sec {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--vn-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vn-ampm {
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+
+    .vn-date {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      text-transform: capitalize;
+    }
+
+    .vn-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Mode Switcher: Live vs Custom Time Check */
+    .mode-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 11px;
+      flex: 1;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .sim-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .sim-box.show { display: block; }
+
+    .sim-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sim-input {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .sim-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Quick Add Country Bar */
+    .picker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .add-btn-main {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .add-btn-main:active { transform: scale(0.98); }
+
+    /* Country List Cards */
+    .tz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.15s;
+    }
+
+    .tz-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tz-place {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .tz-flag {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .tz-country {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .tz-city {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tz-right-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tz-clock {
+      text-align: right;
+    }
+
+    .tz-hm {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tz-sec {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .remove-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .remove-btn:hover {
+      background: var(--behind-bg);
+      color: var(--behind-text);
+    }
+
+    .tz-row-mid {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tz-date-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .day-rel {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tz-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-ahead { background: var(--ahead-bg); color: var(--ahead-text); }
+    .pill-behind { background: var(--behind-bg); color: var(--behind-text); }
+    .pill-same { background: var(--same-bg); color: var(--same-text); }
+    .pill-dst { background: var(--dst-bg); color: var(--dst-text); }
+    .pill-std { background: var(--std-bg); color: var(--std-text); }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* Bottom Sheet Modal for Country Selection */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; animation: fadeBg 0.18s ease; }
+
+    @keyframes fadeBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      height: 84vh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title-row h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-modal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .region-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .region-chips::-webkit-scrollbar { display: none; }
+
+    .reg-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .reg-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .modal-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px 24px;
+    }
+
+    .country-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .country-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .opt-name {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .opt-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .opt-right {
+      text-align: right;
+    }
+
+    .opt-time {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .opt-diff {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="app-brand">
+        <span class="brand-dot" id="liveDot"></span>
+        <h1>Giờ VN &amp; Thế Giới</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="fmtBtn" title="Đổi định dạng 24h / 12h">24H</button>
+        <button class="icon-btn" id="themeBtn" title="Giao diện Sáng / Tối">🌙</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- MÚI GIỜ CHÍNH THỨC: VIỆT NAM -->
+      <section class="vn-card">
+        <div class="vn-top">
+          <span class="vn-badge">🇻🇳 GIỜ CHÍNH THỨC VIỆT NAM</span>
+          <span class="vn-utc">UTC+7 (ICT)</span>
+        </div>
+        <div class="vn-time-row">
+          <span class="vn-hm" id="vnHm">--:--</span>
+          <span class="vn-sec" id="vnSec">:--</span>
+          <span class="vn-ampm" id="vnAmPm" style="display:none;">AM</span>
+        </div>
+        <div class="vn-date" id="vnDate">Đang tải ngày tháng...</div>
+        <div class="vn-note">Hà Nội • TP. Hồ Chí Minh • Đà Nẵng (Không áp dụng đổi giờ mùa)</div>
+      </section>
+
+      <!-- CHẾ ĐỘ XEM: THỜI GIAN THỰC 24/24 HOẶC CHỌN NGÀY GIỜ MÙA KHÁC -->
+      <section class="mode-bar">
+        <div class="mode-header">
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="modeLiveBtn">⏱️ Thời gian thực 24/24</button>
+            <button class="mode-tab" id="modeSimBtn">📅 Chọn ngày / giờ VN</button>
+          </div>
+        </div>
+        <div class="sim-box" id="simBox">
+          <div class="sim-row">
+            <input type="datetime-local" id="simInput" class="sim-input" />
+            <button class="icon-btn" id="resetNowBtn">Hiện tại</button>
+          </div>
+          <div class="sim-hint">
+            Nhập ngày tháng bất kỳ (VD: tháng 6 hoặc tháng 12) để kiểm tra tự động đổi <strong>Giờ Mùa Hè (DST)</strong> của Mỹ, Châu Âu, Úc...
+          </div>
+        </div>
+      </section>
+
+      <!-- DANH SÁCH QUỐC GIA SO SÁNH -->
+      <section class="picker-card">
+        <div class="section-head">
+          <h2>So sánh với các nước khác</h2>
+          <span class="count-pill" id="selectedCount">0 quốc gia</span>
+        </div>
+        <button class="add-btn-main" id="openPickerBtn">
+          <span>＋</span>
+          <span>Chọn thêm quốc gia / thành phố</span>
+        </button>
+      </section>
+
+      <section class="tz-list" id="tzList"></section>
+    </main>
+  </div>
+
+  <!-- MODAL CHỌN QUỐC GIA -->
+  <div class="modal-backdrop" id="pickerModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <h3>Chọn quốc gia &amp; múi giờ</h3>
+          <button class="close-modal-btn" id="closePickerBtn">✕</button>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm tên nước, thành phố (VD: Mỹ, Nhật, Anh, Úc...)" />
+        <div class="region-chips" id="regionChips">
+          <button class="reg-chip active" data-reg="all">Tất cả</button>
+          <button class="reg-chip" data-reg="asia">Châu Á</button>
+          <button class="reg-chip" data-reg="america">Châu Mỹ</button>
+          <button class="reg-chip" data-reg="europe">Châu Âu</button>
+          <button class="reg-chip" data-reg="oceania">Châu Úc &amp; TĐ</button>
+          <button class="reg-chip" data-reg="mideast">Trung Đông &amp; Phi</button>
+        </div>
+      </div>
+      <div class="modal-list" id="modalList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Danh sách chuẩn các quốc gia & múi giờ IANA (tự động cập nhật DST theo chuẩn quốc tế)
+    const WORLD_ZONES = [
+      // Châu Á
+      { id: 'jp', flag: '🇯🇵', country: 'Nhật Bản', city: 'Tokyo, Osaka', tz: 'Asia/Tokyo', region: 'asia', hasDst: false },
+      { id: 'kr', flag: '🇰🇷', country: 'Hàn Quốc', city: 'Seoul, Busan', tz: 'Asia/Seoul', region: 'asia', hasDst: false },
+      { id: 'cn', flag: '🇨🇳', country: 'Trung Quốc', city: 'Bắc Kinh, Thượng Hải', tz: 'Asia/Shanghai', region: 'asia', hasDst: false },
+      { id: 'tw', flag: '🇹🇼', country: 'Đài Loan', city: 'Đài Bắc, Cao Hùng', tz: 'Asia/Taipei', region: 'asia', hasDst: false },
+      { id: 'hk', flag: '🇭🇰', country: 'Hồng Kông', city: 'Hồng Kông', tz: 'Asia/Hong_Kong', region: 'asia', hasDst: false },
+      { id: 'sg', flag: '🇸🇬', country: 'Singapore', city: 'Singapore', tz: 'Asia/Singapore', region: 'asia', hasDst: false },
+      { id: 'my', flag: '🇲🇾', country: 'Malaysia', city: 'Kuala Lumpur', tz: 'Asia/Kuala_Lumpur', region: 'asia', hasDst: false },
+      { id: 'ph', flag: '🇵🇭', country: 'Philippines', city: 'Manila', tz: 'Asia/Manila', region: 'asia', hasDst: false },
+      { id: 'th', flag: '🇹🇭', country: 'Thái Lan', city: 'Bangkok', tz: 'Asia/Bangkok', region: 'asia', hasDst: false },
+      { id: 'la', flag: '🇱🇦', country: 'Lào', city: 'Viêng Chăn', tz: 'Asia/Vientiane', region: 'asia', hasDst: false },
+      { id: 'kh', flag: '🇰🇭', country: 'Campuchia', city: 'Phnôm Pênh', tz: 'Asia/Phnom_Penh', region: 'asia', hasDst: false },
+      { id: 'id', flag: '🇮🇩', country: 'Indonesia (Tây)', city: 'Jakarta', tz: 'Asia/Jakarta', region: 'asia', hasDst: false },
+      { id: 'in', flag: '🇮🇳', country: 'Ấn Độ', city: 'New Delhi, Mumbai', tz: 'Asia/Kolkata', region: 'asia', hasDst: false },
+
+      // Châu Mỹ (Có DST ở Mỹ, Canada, Chile, Cuba...)
+      { id: 'us_ny', flag: '🇺🇸', country: 'Mỹ (Bờ Đông)', city: 'New York, Washington D.C.', tz: 'America/New_York', region: 'america', hasDst: true },
+      { id: 'us_chi', flag: '🇺🇸', country: 'Mỹ (Miền Trung)', city: 'Chicago, Texas (Dallas)', tz: 'America/Chicago', region: 'america', hasDst: true },
+      { id: 'us_den', flag: '🇺🇸', country: 'Mỹ (Miền Núi)', city: 'Denver, Utah', tz: 'America/Denver', region: 'america', hasDst: true },
+      { id: 'us_la', flag: '🇺🇸', country: 'Mỹ (Bờ Tây)', city: 'California (LA, San Jose)', tz: 'America/Los_Angeles', region: 'america', hasDst: true },
+      { id: 'us_hi', flag: '🇺🇸', country: 'Mỹ (Hawaii)', city: 'Honolulu', tz: 'Pacific/Honolulu', region: 'america', hasDst: false },
+      { id: 'ca_tor', flag: '🇨🇦', country: 'Canada (Đông)', city: 'Toronto, Montreal', tz: 'America/Toronto', region: 'america', hasDst: true },
+      { id: 'ca_van', flag: '🇨🇦', country: 'Canada (Tây)', city: 'Vancouver', tz: 'America/Vancouver', region: 'america', hasDst: true },
+      { id: 'br', flag: '🇧🇷', country: 'Brazil', city: 'São Paulo, Brasília', tz: 'America/Sao_Paulo', region: 'america', hasDst: false },
+      { id: 'ar', flag: '🇦🇷', country: 'Argentina', city: 'Buenos Aires', tz: 'America/Argentina/Buenos_Aires', region: 'america', hasDst: false },
+      { id: 'cl', flag: '🇨🇱', country: 'Chile', city: 'Santiago', tz: 'America/Santiago', region: 'america', hasDst: true },
+      { id: 'mx', flag: '🇲🇽', country: 'Mexico', city: 'Mexico City', tz: 'America/Mexico_City', region: 'america', hasDst: false },
+
+      // Châu Âu (Tự động đổi DST cuối tháng 3 -> cuối tháng 10)
+      { id: 'gb', flag: '🇬🇧', country: 'Vương Quốc Anh', city: 'London, Manchester', tz: 'Europe/London', region: 'europe', hasDst: true },
+      { id: 'fr', flag: '🇫🇷', country: 'Pháp', city: 'Paris, Lyon', tz: 'Europe/Paris', region: 'europe', hasDst: true },
+      { id: 'de', flag: '🇩🇪', country: 'Đức', city: 'Berlin, Frankfurt', tz: 'Europe/Berlin', region: 'europe', hasDst: true },
+      { id: 'it', flag: '🇮🇹', country: 'Ý (Italy) & Vatican', city: 'Rome, Milan', tz: 'Europe/Rome', region: 'europe', hasDst: true },
+      { id: 'es', flag: '🇪🇸', country: 'Tây Ban Nha', city: 'Madrid, Barcelona', tz: 'Europe/Madrid', region: 'europe', hasDst: true },
+      { id: 'nl', flag: '🇳🇱', country: 'Hà Lan', city: 'Amsterdam', tz: 'Europe/Amsterdam', region: 'europe', hasDst: true },
+      { id: 'ch', flag: '🇨🇭', country: 'Thụy Sĩ', city: 'Zurich, Geneva', tz: 'Europe/Zurich', region: 'europe', hasDst: true },
+      { id: 'cz', flag: '🇨🇿', country: 'Cộng hòa Séc', city: 'Praha', tz: 'Europe/Prague', region: 'europe', hasDst: true },
+      { id: 'pl', flag: '🇵🇱', country: 'Ba Lan', city: 'Warsaw', tz: 'Europe/Warsaw', region: 'europe', hasDst: true },
+      { id: 'se', flag: '🇸🇪', country: 'Thụy Điển', city: 'Stockholm', tz: 'Europe/Stockholm', region: 'europe', hasDst: true },
+      { id: 'ru', flag: '🇷🇺', country: 'Nga (Moscow)', city: 'Moscow, Saint Petersburg', tz: 'Europe/Moscow', region: 'europe', hasDst: false },
+      { id: 'ua', flag: '🇺🇦', country: 'Ukraine', city: 'Kyiv', tz: 'Europe/Kyiv', region: 'europe', hasDst: true },
+
+      // Châu Úc & Thái Bình Dương (DST ngược mùa với Bắc bán cầu: tháng 10 -> tháng 4)
+      { id: 'au_syd', flag: '🇦🇺', country: 'Úc (Đông Nam)', city: 'Sydney, Melbourne', tz: 'Australia/Sydney', region: 'oceania', hasDst: true },
+      { id: 'au_bri', flag: '🇦🇺', country: 'Úc (Queensland)', city: 'Brisbane, Gold Coast', tz: 'Australia/Brisbane', region: 'oceania', hasDst: false },
+      { id: 'au_per', flag: '🇦🇺', country: 'Úc (Tây Úc)', city: 'Perth', tz: 'Australia/Perth', region: 'oceania', hasDst: false },
+      { id: 'nz', flag: '🇳🇿', country: 'New Zealand', city: 'Auckland, Wellington', tz: 'Pacific/Auckland', region: 'oceania', hasDst: true },
+
+      // Trung Đông & Châu Phi
+      { id: 'ae', flag: '🇦🇪', country: 'UAE', city: 'Dubai, Abu Dhabi', tz: 'Asia/Dubai', region: 'mideast', hasDst: false },
+      { id: 'sa', flag: '🇸🇦', country: 'Ả Rập Xê Út', city: 'Riyadh', tz: 'Asia/Riyadh', region: 'mideast', hasDst: false },
+      { id: 'qa', flag: '🇶🇦', country: 'Qatar', city: 'Doha', tz: 'Asia/Qatar', region: 'mideast', hasDst: false },
+      { id: 'il', flag: '🇮🇱', country: 'Israel', city: 'Jerusalem, Tel Aviv', tz: 'Asia/Jerusalem', region: 'mideast', hasDst: true },
+      { id: 'tr', flag: '🇹🇷', country: 'Thổ Nhĩ Kỳ', city: 'Istanbul, Ankara', tz: 'Europe/Istanbul', region: 'mideast', hasDst: false },
+      { id: 'za', flag: '🇿🇦', country: 'Nam Phi', city: 'Johannesburg, Cape Town', tz: 'Africa/Johannesburg', region: 'mideast', hasDst: false }
+    ];
+
+    const VN_TZ = 'Asia/Ho_Chi_Minh';
+    const $ = (id) => document.getElementById(id);
+
+    // State
+    let selectedIds = JSON.parse(localStorage.getItem('vn_tz_selected') || '["us_ny","us_la","jp","kr","gb","au_syd"]');
+    let use12h = localStorage.getItem('vn_tz_12h') === '1';
+    let isSimMode = false;
+    let simDateObj = null;
+    let currentRegion = 'all';
+
+    // Theme
+    const savedTheme = localStorage.getItem('vn_tz_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    $('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    $('themeBtn').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('vn_tz_theme', next);
+      $('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    };
+
+    // 12H / 24H toggle
+    $('fmtBtn').textContent = use12h ? '12H' : '24H';
+    $('fmtBtn').onclick = () => {
+      use12h = !use12h;
+      localStorage.setItem('vn_tz_12h', use12h ? '1' : '0');
+      $('fmtBtn').textContent = use12h ? '12H' : '24H';
+      renderAll();
+    };
+
+    // Lấy thông tin ngày giờ & độ lệch UTC chuẩn xác theo IANA cho bất kỳ thời điểm nào
+    function getZoneSnapshot(date, timeZone) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(date);
+
+      const map = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      }
+
+      let hour24 = parseInt(map.hour, 10);
+      if (hour24 === 24) hour24 = 0;
+      const minute = parseInt(map.minute, 10);
+      const second = parseInt(map.second, 10);
+      const year = parseInt(map.year, 10);
+      const month = parseInt(map.month, 10);
+      const day = parseInt(map.day, 10);
+
+      // Tính offset phút chính xác so với UTC tại đúng thời điểm `date`
+      const asUtcMs = Date.UTC(year, month - 1, day, hour24, minute, second);
+      const actualUtcMs = Math.floor(date.getTime() / 1000) * 1000;
+      const offsetMinutes = Math.round((asUtcMs - actualUtcMs) / 60000);
+
+      // Ngày tiếng Việt rõ ràng
+      const viDateStr = new Intl.DateTimeFormat('vi-VN', {
+        timeZone,
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).format(date);
+
+      const ymdKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dayEpoch = Date.UTC(year, month - 1, day);
+
+      return {
+        year, month, day,
+        hour24, minute, second,
+        offsetMinutes,
+        viDateStr,
+        ymdKey,
+        dayEpoch
+      };
+    }
+
+    // Kiểm tra một múi giờ có đang trong mùa Giờ Mùa Hè (DST) tại thời điểm `date` hay không
+    function detectDstActive(date, timeZone, currentOffsetMin) {
+      const y = date.getUTCFullYear();
+      const janOffset = getZoneSnapshot(new Date(Date.UTC(y, 0, 15, 12, 0, 0)), timeZone).offsetMinutes;
+      const julOffset = getZoneSnapshot(new Date(Date.UTC(y, 6, 15, 12, 0, 0)), timeZone).offsetMinutes;
+      if (janOffset === julOffset) {
+        return { observesDst: false, isDstNow: false };
+      }
+      const maxOffset = Math.max(janOffset, julOffset);
+      return {
+        observesDst: true,
+        isDstNow: currentOffsetMin === maxOffset
+      };
+    }
+
+    function formatUtcOffset(offsetMinutes) {
+      const sign = offsetMinutes >= 0 ? '+' : '-';
+      const abs = Math.abs(offsetMinutes);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return m === 0 ? `UTC${sign}${h}` : `UTC${sign}${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDiffFromVietnam(diffMinutes) {
+      if (diffMinutes === 0) {
+        return { text: 'Cùng giờ với Việt Nam', cls: 'pill-same' };
+      }
+      const ahead = diffMinutes > 0;
+      const abs = Math.abs(diffMinutes);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      const dur = m === 0 ? `${h} tiếng` : `${h} tiếng ${m} phút`;
+      return {
+        text: ahead ? `Nhanh hơn VN ${dur}` : `Chậm hơn VN ${dur}`,
+        cls: ahead ? 'pill-ahead' : 'pill-behind'
+      };
+    }
+
+    function formatClockParts(hour24, minute, second) {
+      const pad = (n) => String(n).padStart(2, '0');
+      if (!use12h) {
+        return {
+          hm: `${pad(hour24)}:${pad(minute)}`,
+          sec: `:${pad(second)}`,
+          ampm: ''
+        };
+      }
+      const ampm = hour24 >= 12 ? 'PM' : 'AM';
+      const h12 = hour24 % 12 || 12;
+      return {
+        hm: `${pad(h12)}:${pad(minute)}`,
+        sec: `:${pad(second)}`,
+        ampm
+      };
+    }
+
+    function getRelativeDayLabel(vnDayEpoch, targetDayEpoch) {
+      const diffDays = Math.round((targetDayEpoch - vnDayEpoch) / 86400000);
+      if (diffDays === 0) return 'Hôm nay';
+      if (diffDays === 1) return 'Ngày mai';
+      if (diffDays === -1) return 'Hôm qua';
+      return diffDays > 0 ? `+${diffDays} ngày` : `${diffDays} ngày`;
+    }
+
+    function getActiveDate() {
+      if (isSimMode && simDateObj) return simDateObj;
+      return new Date();
+    }
+
+    function renderAll() {
+      const now = getActiveDate();
+      const vn = getZoneSnapshot(now, VN_TZ);
+      const vnClock = formatClockParts(vn.hour24, vn.minute, vn.second);
+
+      $('vnHm').textContent = vnClock.hm;
+      $('vnSec').textContent = vnClock.sec;
+      if (use12h) {
+        $('vnAmPm').style.display = 'inline-block';
+        $('vnAmPm').textContent = vnClock.ampm;
+      } else {
+        $('vnAmPm').style.display = 'none';
+      }
+      $('vnDate').textContent = vn.viDateStr;
+
+      $('selectedCount').textContent = `${selectedIds.length} quốc gia`;
+
+      const listEl = $('tzList');
+      if (!selectedIds.length) {
+        listEl.innerHTML = `<div class="empty-box">Chưa chọn quốc gia nào.<br/>Bấm nút <strong>"Chọn thêm quốc gia / thành phố"</strong> bên trên để so sánh với giờ Việt Nam.</div>`;
+        return;
+      }
+
+      const cardsHtml = selectedIds.map((id) => {
+        const z = WORLD_ZONES.find((item) => item.id === id);
+        if (!z) return '';
+        const snap = getZoneSnapshot(now, z.tz);
+        const clk = formatClockParts(snap.hour24, snap.minute, snap.second);
+        const diffMin = snap.offsetMinutes - vn.offsetMinutes;
+        const diffInfo = formatDiffFromVietnam(diffMin);
+        const dstInfo = detectDstActive(now, z.tz, snap.offsetMinutes);
+        const relDay = getRelativeDayLabel(vn.dayEpoch, snap.dayEpoch);
+        const utcStr = formatUtcOffset(snap.offsetMinutes);
+
+        let dstBadgeHtml = '';
+        if (dstInfo.observesDst) {
+          dstBadgeHtml = dstInfo.isDstNow
+            ? `<span class="pill pill-dst">☀️ Đang Giờ Mùa Hè (DST)</span>`
+            : `<span class="pill pill-std">❄️ Giờ Tiêu Chuẩn (Mùa Đông)</span>`;
+        } else {
+          dstBadgeHtml = `<span class="pill pill-std">Cố định quanh năm</span>`;
+        }
+
+        return `
+          <article class="tz-card">
+            <div class="tz-row-top">
+              <div class="tz-place">
+                <span class="tz-flag">${z.flag}</span>
+                <div>
+                  <div class="tz-country">${z.country}</div>
+                  <div class="tz-city">${z.city} • ${utcStr}</div>
+                </div>
+              </div>
+              <div class="tz-right-top">
+                <div class="tz-clock">
+                  <span class="tz-hm">${clk.hm}</span><span class="tz-sec">${clk.sec}${clk.ampm ? ' ' + clk.ampm : ''}</span>
+                </div>
+                <button class="remove-btn" onclick="removeZone('${z.id}')" title="Xóa">✕</button>
+              </div>
+            </div>
+
+            <div class="tz-row-mid">
+              <div class="tz-date-text">
+                ${snap.viDateStr}
+                <span class="day-rel">${relDay}</span>
+              </div>
+            </div>
+
+            <div class="tz-badges">
+              <span class="pill ${diffInfo.cls}">${diffInfo.text}</span>
+              ${dstBadgeHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listEl.innerHTML = cardsHtml;
+    }
+
+    window.removeZone = (id) => {
+      selectedIds = selectedIds.filter((item) => item !== id);
+      localStorage.setItem('vn_tz_selected', JSON.stringify(selectedIds));
+      renderAll();
+    };
+
+    window.toggleZoneFromModal = (id) => {
+      if (selectedIds.includes(id)) {
+        selectedIds = selectedIds.filter((item) => item !== id);
+      } else {
+        selectedIds.push(id);
+      }
+      localStorage.setItem('vn_tz_selected', JSON.stringify(selectedIds));
+      renderAll();
+      renderModalList();
+    };
+
+    // Modal picker logic
+    function removeAccents(str) {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    }
+
+    function renderModalList() {
+      const q = removeAccents($('searchInput').value.trim());
+      const now = getActiveDate();
+      const vn = getZoneSnapshot(now, VN_TZ);
+
+      const filtered = WORLD_ZONES.filter((z) => {
+        const matchReg = currentRegion === 'all' || z.region === currentRegion;
+        if (!matchReg) return false;
+        if (!q) return true;
+        const hay = removeAccents(`${z.country} ${z.city} ${z.tz}`);
+        return hay.includes(q);
+      });
+
+      $('modalList').innerHTML = filtered.map((z) => {
+        const isSel = selectedIds.includes(z.id);
+        const snap = getZoneSnapshot(now, z.tz);
+        const clk = formatClockParts(snap.hour24, snap.minute, snap.second);
+        const diffMin = snap.offsetMinutes - vn.offsetMinutes;
+        const diffInfo = formatDiffFromVietnam(diffMin);
+        const utcStr = formatUtcOffset(snap.offsetMinutes);
+
+        return `
+          <div class="country-opt ${isSel ? 'selected' : ''}" onclick="toggleZoneFromModal('${z.id}')">
+            <div class="opt-left">
+              <span style="font-size:24px;">${z.flag}</span>
+              <div>
+                <div class="opt-name">${z.country} ${isSel ? '✓' : ''}</div>
+                <div class="opt-sub">${z.city} (${utcStr})</div>
+              </div>
+            </div>
+            <div class="opt-right">
+              <div class="opt-time">${clk.hm} ${clk.ampm}</div>
+              <div class="opt-diff">${diffInfo.text}</div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="empty-box">Không tìm thấy quốc gia phù hợp.</div>';
+    }
+
+    $('openPickerBtn').onclick = () => {
+      $('pickerModal').classList.add('open');
+      $('searchInput').value = '';
+      renderModalList();
+    };
+
+    $('closePickerBtn').onclick = () => $('pickerModal').classList.remove('open');
+    $('pickerModal').onclick = (e) => {
+      if (e.target === $('pickerModal')) $('pickerModal').classList.remove('open');
+    };
+
+    $('searchInput').oninput = renderModalList;
+
+    document.querySelectorAll('.reg-chip').forEach((chip) => {
+      chip.onclick = () => {
+        document.querySelectorAll('.reg-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentRegion = chip.dataset.reg;
+        renderModalList();
+      };
+    });
+
+    // Live vs Simulated VN Date/Time Mode
+    function setSimInputToNowVn() {
+      const vn = getZoneSnapshot(new Date(), VN_TZ);
+      const pad = (n) => String(n).padStart(2, '0');
+      $('simInput').value = `${vn.year}-${pad(vn.month)}-${pad(vn.day)}T${pad(vn.hour24)}:${pad(vn.minute)}`;
+    }
+
+    function parseVnSimInput(val) {
+      if (!val) return null;
+      // Parse YYYY-MM-DDTHH:mm as Vietnam time (UTC+07:00)
+      const dt = new Date(`${val}:00+07:00`);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    $('modeLiveBtn').onclick = () => {
+      isSimMode = false;
+      $('modeLiveBtn').classList.add('active');
+      $('modeSimBtn').classList.remove('active');
+      $('simBox').classList.remove('show');
+      $('liveDot').style.background = '#22C55E';
+      renderAll();
+    };
+
+    $('modeSimBtn').onclick = () => {
+      isSimMode = true;
+      $('modeSimBtn').classList.add('active');
+      $('modeLiveBtn').classList.remove('active');
+      $('simBox').classList.add('show');
+      $('liveDot').style.background = '#F59E0B';
+      if (!$('simInput').value) setSimInputToNowVn();
+      simDateObj = parseVnSimInput($('simInput').value) || new Date();
+      renderAll();
+    };
+
+    $('simInput').oninput = () => {
+      const parsed = parseVnSimInput($('simInput').value);
+      if (parsed) {
+        simDateObj = parsed;
+        renderAll();
+      }
+    };
+
+    $('resetNowBtn').onclick = () => {
+      setSimInputToNowVn();
+      simDateObj = parseVnSimInput($('simInput').value);
+      renderAll();
+    };
+
+    // Cập nhật từng giây (24/24)
+    renderAll();
+    setInterval(() => {
+      if (!isSimMode) {
+        renderAll();
+        if ($('pickerModal').classList.contains('open')) {
+          renderModalList();
+        }
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

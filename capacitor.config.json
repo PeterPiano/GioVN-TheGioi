@@ -1,0 +1,8 @@
+{
+  "appId": "com.giovietnam.thegioi",
+  "appName": "Giờ VN & Thế Giới",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
